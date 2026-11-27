@@ -242,3 +242,42 @@ h5.sp-cls { column-span: all; font-family: Fraunces, Georgia, serif; font-size: 
 .atk-add .sh-lbl { flex-basis: 100%; }
 .sh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media print { .atk-add { display: none; } }
+
+/* ---------- Party: loot and coins (loot.js) ---------- */
+.pt-loot { margin: 26px 0 0; }
+.pt-loot > h2 { font-size: 1.45rem; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 12px; }
+.lt-coins { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.lt-coin { display: flex; flex-direction: column; gap: 2px; background: var(--surface-2); border-radius: 8px; padding: 6px; border-top: 3px solid var(--line); min-width: 0; }
+.lt-coin span { font-weight: 600; text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; display: flex; flex-direction: column; }
+.lt-coin small { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: .7rem; }
+.lt-coin input { width: 100%; min-width: 0; min-height: 40px; font-variant-numeric: tabular-nums; text-align: right; }
+.lt-coin.lt-gp { border-top-color: var(--gold); }
+.lt-tot { margin: 10px 0; }
+.lt-haul { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lt-haul label { font-weight: 600; }
+.lt-haul input, .lt-add input, .lt-add select, .lt-split-ctl input[type="number"], .lt-tbl select { min-height: 40px; }
+.lt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lt-row .btn, .pt-loot .btn { min-height: 44px; }
+.lt-split-ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; }
+.lt-split-ctl input[type="number"] { width: 5em; }
+.lt-chk { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.lt-chk input { width: 20px; height: 20px; min-height: 0; accent-color: var(--accent); }
+.lt-each { font-size: 1.05rem; }
+.lt-who { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.lt-who li { background: var(--surface-2); border-radius: 999px; padding: 1px 10px; font-size: .85rem; }
+.lt-tbl { width: 100%; border-collapse: collapse; }
+.lt-tbl th, .lt-tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.lt-tbl thead th { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.lt-tbl tbody th { font-weight: 600; }
+.lt-tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lt-acts { white-space: nowrap; text-align: right; }
+.lt-acts .link { min-height: 40px; padding: 0 4px; }
+.lt-add { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr) auto; gap: 6px; margin-top: 10px; }
+.lt-add input, .lt-add select { min-width: 0; width: 100%; }
+@media (max-width: 640px) { .lt-add { grid-template-columns: 1fr 1fr; } .lt-add #ltIn, .lt-add .btn { grid-column: 1 / -1; } .lt-coins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lt-tools { margin-bottom: 6px; }
+.lt-msg { min-height: 1.4em; color: var(--ink-2); margin: 4px 0; }
+.lt-log { list-style: none; padding: 0; margin: 0; max-height: 16rem; overflow: auto; font-size: .88rem; }
+.lt-log li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.lt-log time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+@media print { .lt-haul, .lt-add, .lt-tools, .lt-acts, .pt-loot .btn { display: none !important; } .lt-log { max-height: none; } }
