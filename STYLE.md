@@ -150,6 +150,14 @@ Each tool site publishes `site/search.json` for the hub's "Search every tool" bo
 - CI runs the build with `--check`, so a stale generated file fails before deploy.
 - Where it stands: hub `site/game-data.js` (rules, weapons, party lists), Planner `site/data.js` (13 classes), Winterdeep `site/data.js` (channel-tagged parts); Items, Feats, Spells, Wild Shape, Monsters and Rules already built their data this way.
 
+## 6m. Each site's own colour (v1.16, CSS v1.12)
+Consistent, but not identical: everything in the shared block is the same on every site except one thing, the site's signature colour.
+- **One source:** `data-src/identity.json` in the hub lists every site's colour for light and dark. `tools/build_data.py` checks them (contrast at least 3:1 on the light surfaces and 4.5:1 on the dark ones; every pair at least 10 apart in OKLab, so no two tools look alike) and writes the generated "site identity" section at the top of `shared/dnd-shared.css`. Change a colour there, run the build, then re-copy the block to every site as usual.
+- **Each page names its site:** `<html lang="en" data-site="<repo>">` on every page, 404 included. That sets `--site`. Any link to a tool (`https://wernercd.github.io/<repo>/...`) gets that tool's colour as `--tool`, automatically.
+- **Where it shows (and nowhere else):** the 4 px band across the top of the header, the header logo, the current group in the Tools menu, a dot before each tool in the Tools menu, and the hub's tool cards (top edge and icon). Buttons, links, focus rings and chips keep the shared `--accent`, so controls behave the same everywhere.
+- Colour is never the only cue: the tool's name is always next to it.
+- **A new site:** add its colour to `identity.json` (the build refuses one too close to another), put `data-site` on its pages, and add it to `check_sites.py`. `check_site.py` v1.4 fails a page without `data-site`; `check_sites.py` fails a site with no colour or a page without it.
+
 ## 7. Checks before pushing
 - At 375 px and at desktop width, in light and dark, `index.html` and `changes.html` show no horizontal scroll and no console errors.
 - Every footer link resolves. The theme carries across sites.
@@ -162,6 +170,7 @@ Each tool site publishes `site/search.json` for the hub's "Search every tool" bo
 - Sites that are already live are pushed without asking again. Only a new public repo needs Chris's yes.
 
 ## Revisions
+- v1.16 (2026-11-29): 6m each site's own colour: `data-src/identity.json` -> generated section of CSS v1.12, `data-site` on every page, check_site v1.4. Winterdeep moved from CSS v1.1 to v1.12.
 - v1.15 (2026-11-28): 6l data separate from display; hub game-data.js, Planner data-src/, Winterdeep sources and channels.
 - v1.14.4 (2026-11-19): `links.js` v1.0.3: Title Case names in bold run-in headings (ending in `.` or `:`) never link. 2014 text with no `u14` still opens the tool's main entry; mark rare 2014-only meanings (e.g. the 2014 Divine Smite feature) `data-nolink`.
 - v1.14.5 (2026-11-19): `links.js` v1.0.4: plural magic item names link ("bags of holding"), and arrows/bolts/bullets "of X" link to Ammunition of X when the list has no such entry (exact names win). Every `pages.yml` retries `deploy-pages` once after 45 s when it fails (GitHub's intermittent "No artifacts named github-pages"); copy the hub's deploy steps.

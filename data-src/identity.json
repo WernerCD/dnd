@@ -1,0 +1,15 @@
+{
+  "_doc": "Each site's signature colour (STYLE 6m). Everything else is shared; this is the one thing that is each tool's own. light/dark are checked by tools/build_data.py: contrast >= 3 on the light surfaces (WCAG non-text minimum) and >= 4.5 on the dark ones, and every pair at least 10 apart (OKLab x100), so no two tools look alike. The build writes the 'site identity' section of shared/dnd-shared.css; a page picks its colour with <html data-site=\"<repo>\">.",
+  "surfaces": {"light": ["#fffdf8", "#f6f3ec"], "dark": ["#1a2125", "#12171a"]},
+  "sites": {
+    "dnd": {"name": "D&D Toolbox", "light": "#a8841c", "dark": "#d9b84a"},
+    "dnd-multiclass-planner": {"name": "Multiclass Planner", "light": "#783544", "dark": "#fd6990"},
+    "dnd-magic": {"name": "Spell Planner", "light": "#2145b6", "dark": "#778efe"},
+    "dnd-feats": {"name": "Feats & Origins", "light": "#7853d2", "dark": "#cea3fe"},
+    "dnd-druid-wildshapes": {"name": "Wild Shape Beast List", "light": "#4e5a08", "dark": "#66af4f"},
+    "dnd-items": {"name": "Item Finder", "light": "#168a68", "dark": "#1ddfaa"},
+    "dnd-rules": {"name": "Rules Reference", "light": "#4f5f75", "dark": "#909fa8"},
+    "dnd-monsters": {"name": "Monster Lookup", "light": "#b8563b", "dark": "#ed7904"},
+    "dnd-winterdeep": {"name": "Winterdeep Campaign", "light": "#1283b6", "dark": "#83dcff"}
+  }
+}

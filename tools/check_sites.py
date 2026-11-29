@@ -63,6 +63,11 @@ for site in SITES:
     css = (repo / "site" / "styles.css").read_text(encoding="utf-8")
     blk = shared_block(css)
     (ok if blk == canon_css else bad)(site, f"styles.css shared block matches {canon_ver}" if blk == canon_css else f"styles.css shared block differs from {canon_ver} (found {blk and re.search(r'v[\d.]+', blk).group(0)})")
+    # --- site identity (STYLE 6m): every page names this site, and the site has a colour in data-src/identity.json ---
+    idj = json.loads((HUB / "data-src" / "identity.json").read_text(encoding="utf-8"))["sites"]
+    miss = [p.name for p in sorted((repo / "site").glob("*.html")) if f'data-site="{site}"' not in p.read_text(encoding="utf-8")]
+    (ok if site in idj and not miss else bad)(site, "site identity: colour defined, data-site on every page" if site in idj and not miss
+        else f"site identity: {'no colour in data-src/identity.json; ' if site not in idj else ''}pages without data-site=\"{site}\": {miss}")
     STATBLOCK_SITES = ("dnd-monsters", "dnd-druid-wildshapes")
     for js in ["theme.js", "version.js", "character.js", "motion.js", "ui.js", "nav.js", "sw.js", "offline.js", "dice.js", "links.js"] + (["statblock.js"] if site in STATBLOCK_SITES else []) + [j for j in ("chart.js", "sources.js", "statblock.js") if (repo / "site" / j).exists() and not (j == "statblock.js" and site in STATBLOCK_SITES)]:
         canon = (HUB / "shared" / js).read_text(encoding="utf-8").replace("\r\n", "\n")
