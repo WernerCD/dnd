@@ -9,12 +9,13 @@
  */
 (function () {
   var C = window.DndChar, P = window.DndParty; if (!C || !P) return;
+  var G = window.DND_DATA; if (!G) { if (window.console) console.error('game-data.js did not load'); return; }   // game facts: data-src/*.json, built by tools/build_data.py
   var main = document.getElementById('party'); if (!main) return;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var int = function (v, lo, hi) { if (v == null || v === '') return null; v = Math.round(Number(v)); if (!isFinite(v)) return null; return Math.max(lo, Math.min(hi, v)); };
   var KEY = 'dnd.party.loot', MAXC = 9999999;
-  var DEN = ['pp', 'gp', 'ep', 'sp', 'cp'], CP = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
-  var NAME = { pp: 'platinum', gp: 'gold', ep: 'electrum', sp: 'silver', cp: 'copper' };
+  var DEN = G.rules.coins.order, CP = G.rules.coins.cp;
+  var NAME = G.rules.coins.name;
 
   // ---------- coin maths (all in copper) ----------
   function value(c) { return DEN.reduce(function (t, d) { return t + (c[d] || 0) * CP[d]; }, 0); }

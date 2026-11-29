@@ -143,6 +143,13 @@ Each tool site publishes `site/search.json` for the hub's "Search every tool" bo
 - **Links:** names in italics (as the 2014 SRD prints spells and magic items), and names of two or more words in Title Case (as the 2024 SRD prints them), link to the Spell Planner, then the Item Finder; the first mention of each condition in a paragraph links to the Rules Reference; a stat block's creature type links to Monster Lookup filtered by type. Mark other names with `data-link="spell|item|condition|monster|feat"` (the element's text, or `data-link-name`). Links into your own site are left out. The names and addresses come from the tools' `search.json` lists (6j), so **a name links only if that tool's search list has an entry for it whose `u` opens it**; keep your list complete. With no connection and nothing cached, text stays plain.
 - `statblock.js` v1.1 marks its ability modifiers, saves, skills, initiative and hit dice with `data-roll`, the block with `data-roll-ctx`, and the type with `.dsb-ctype`.
 
+## 6l. Data is separate from display (v1.15)
+- Pages hold no hand-written data. Game facts and content live in data files built by a tool; the page's scripts only read and display them, so another source (homebrew, a table's rules, a new book or channel) is added as data, not code.
+- Raw inputs go in `source/` (fetched) and `data-src/` (hand-written JSON); `tools/build_data.*` validates them and writes the page's data file (`site/data/*.json`, or a generated `site/*.js` with a `window.*` global where scripts need it at load). Generated files say so in their first line and are never edited by hand.
+- Optional additions go in `data-src/extra/*.json`: merged on top, tagged with an `origin`, refused on duplicates. Entries keep a source tag (`src`, `source` or `origin`) the page can show.
+- CI runs the build with `--check`, so a stale generated file fails before deploy.
+- Where it stands: hub `site/game-data.js` (rules, weapons, party lists), Planner `site/data.js` (13 classes), Winterdeep `site/data.js` (channel-tagged parts); Items, Feats, Spells, Wild Shape, Monsters and Rules already built their data this way.
+
 ## 7. Checks before pushing
 - At 375 px and at desktop width, in light and dark, `index.html` and `changes.html` show no horizontal scroll and no console errors.
 - Every footer link resolves. The theme carries across sites.
@@ -155,6 +162,7 @@ Each tool site publishes `site/search.json` for the hub's "Search every tool" bo
 - Sites that are already live are pushed without asking again. Only a new public repo needs Chris's yes.
 
 ## Revisions
+- v1.15 (2026-11-28): 6l data separate from display; hub game-data.js, Planner data-src/, Winterdeep sources and channels.
 - v1.14.4 (2026-11-19): `links.js` v1.0.3: Title Case names in bold run-in headings (ending in `.` or `:`) never link. 2014 text with no `u14` still opens the tool's main entry; mark rare 2014-only meanings (e.g. the 2014 Divine Smite feature) `data-nolink`.
 - v1.14.5 (2026-11-19): `links.js` v1.0.4: plural magic item names link ("bags of holding"), and arrows/bolts/bullets "of X" link to Ammunition of X when the list has no such entry (exact names win). Every `pages.yml` retries `deploy-pages` once after 45 s when it fails (GitHub's intermittent "No artifacts named github-pages"); copy the hub's deploy steps.
 - v1.14.3 (2026-11-19): 6j: an item may add `u14`, the link to its 2014 entry when `u` opens the 2024 one; `links.js` v1.0.2 uses it for 2014 text (nearest `data-ed`, else `?ed=`), `statblock.js` v1.1.1 sets `data-ed`, `dice.js` v1.0.2 re-scans on a timer (works in hidden tabs).

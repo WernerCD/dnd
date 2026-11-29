@@ -10,6 +10,7 @@
  */
 (function () {
   var C = window.DndChar; if (!C) return;
+  var G = window.DND_DATA; if (!G) { if (window.console) console.error('game-data.js did not load'); return; }   // game facts: data-src/*.json, built by tools/build_data.py
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v) { if (v == null || v === "" || typeof v === "boolean") return null; v = Number(v); return isFinite(v) ? v : null; };
@@ -28,14 +29,14 @@
     feats: { repo: 'dnd-feats', name: 'Feats & Origins' },
     items: { repo: 'dnd-items', name: 'Item Finder' }
   };
-  var CASTERS = ['artificer', 'bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard'];
-  var THIRD = /eldritch[\s-]*knight|arcane[\s-]*trickster/i;
-  var CONDS = ['Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
-  var EXH14 = ['', 'Disadvantage on ability checks', 'Speed halved', 'Disadvantage on attack rolls and saving throws', 'Hit point maximum halved', 'Speed reduced to 0', 'Death'];
+  var CASTERS = G.rules.casters;
+  var THIRD = new RegExp(G.rules.thirdCasterSubclasses, 'i');
+  var CONDS = G.rules.conditions;
+  var EXH14 = G.rules.exhaustion2014;
   var PER = { short: 'Short rest', long: 'Long rest', turn: 'Per turn', day: 'Per day' };
   var ORD = ['Cantrips', '1st level', '2nd level', '3rd level', '4th level', '5th level', '6th level', '7th level', '8th level', '9th level'];
   var TIME = { '1A': 'Action', '1BA': 'Bonus action', '1R': 'Reaction', '1m': '1 minute', '10m': '10 minutes', '1h': '1 hour', '8h': '8 hours', '12h': '12 hours', '24h': '24 hours' };
-  var HD = { barbarian: 12, fighter: 10, paladin: 10, ranger: 10, sorcerer: 6, wizard: 6 };   // every other class: d8
+  var HD = G.rules.hitDie;   // every other class: d8
   var PKEY = 'dnd.sheet.play';
   var RULES = 'https://wernercd.github.io/dnd-rules/#';
   function rule(id, label, cls) { return '<a class="rule-link' + (cls ? ' ' + cls : '') + '" href="' + RULES + id + '" target="_blank" rel="noopener" aria-label="' + esc(label) + ' rules (Rules Reference)" title="' + esc(label) + ' rules">?</a>'; }
@@ -96,7 +97,7 @@
   function pactOf(o) { return o && typeof o === 'object' ? { n: int(o.n, 0, 9) || 0, lvl: int(o.lvl, 1, 9) || 1 } : null; }
   function clsLvl(list, c) { for (var i = 0; i < list.length; i++) if (list[i].cls === c) return list[i].lvl; return 0; }
   function hdFromClasses(ch, only) {   // hit dice from the shared record's classes; `only` = level of a single-class character
-    var by = {}; ch.classes.forEach(function (x) { var d = HD[x.cls] || 8; by[d] = (by[d] || 0) + (only || x.lvl); });
+    var by = {}; ch.classes.forEach(function (x) { var d = HD[x.cls] || HD._default; by[d] = (by[d] || 0) + (only || x.lvl); });
     return Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (d) { return { n: Math.min(20, by[d]), d: d }; });
   }
   function parseUses(u) {   // Wild Shape publishes a display string: "3 / long rest", "2 / short rest", "Unlimited" (or a plain number)
@@ -245,27 +246,13 @@
   }
 
   // ---------- attacks ----------
-  // SRD weapon table (names and numbers only): die, damage type, simple/martial, properties
-  // F finesse, L light, T thrown, R ranged, 2 two-handed, H heavy, V<die> versatile. Edition differences in W24/W14.
-  var WEAP = {
-    'club': ['1d4', 'bludgeoning', 's', 'L'], 'dagger': ['1d4', 'piercing', 's', 'FLT'], 'greatclub': ['1d8', 'bludgeoning', 's', '2'],
-    'handaxe': ['1d6', 'slashing', 's', 'LT'], 'javelin': ['1d6', 'piercing', 's', 'T'], 'light hammer': ['1d4', 'bludgeoning', 's', 'LT'],
-    'mace': ['1d6', 'bludgeoning', 's', ''], 'quarterstaff': ['1d6', 'bludgeoning', 's', 'V1d8'], 'sickle': ['1d4', 'slashing', 's', 'L'],
-    'spear': ['1d6', 'piercing', 's', 'TV1d8'], 'light crossbow': ['1d8', 'piercing', 's', 'R2'], 'dart': ['1d4', 'piercing', 's', 'FT'],
-    'shortbow': ['1d6', 'piercing', 's', 'R2'], 'sling': ['1d4', 'bludgeoning', 's', 'R'],
-    'battleaxe': ['1d8', 'slashing', 'm', 'V1d10'], 'flail': ['1d8', 'bludgeoning', 'm', ''], 'glaive': ['1d10', 'slashing', 'm', 'H2'],
-    'greataxe': ['1d12', 'slashing', 'm', 'H2'], 'greatsword': ['2d6', 'slashing', 'm', 'H2'], 'halberd': ['1d10', 'slashing', 'm', 'H2'],
-    'lance': ['1d10', 'piercing', 'm', 'H'], 'longsword': ['1d8', 'slashing', 'm', 'V1d10'], 'maul': ['2d6', 'bludgeoning', 'm', 'H2'],
-    'morningstar': ['1d8', 'piercing', 'm', ''], 'pike': ['1d10', 'piercing', 'm', 'H2'], 'rapier': ['1d8', 'piercing', 'm', 'F'],
-    'scimitar': ['1d6', 'slashing', 'm', 'FL'], 'shortsword': ['1d6', 'piercing', 'm', 'FL'], 'trident': ['1d8', 'piercing', 'm', 'TV1d10'],
-    'war pick': ['1d8', 'piercing', 'm', 'V1d10'], 'warhammer': ['1d8', 'bludgeoning', 'm', 'V1d10'], 'whip': ['1d4', 'slashing', 'm', 'F'],
-    'blowgun': ['1d4', 'piercing', 'm', 'R'], 'hand crossbow': ['1d6', 'piercing', 'm', 'RL'], 'heavy crossbow': ['1d10', 'piercing', 'm', 'RH2'],
-    'longbow': ['1d8', 'piercing', 'm', 'RH2'], 'musket': ['1d12', 'piercing', 'm', 'R2'], 'pistol': ['1d10', 'piercing', 'm', 'R']
-  };
-  var W14 = { lance: ['1d12', 'piercing', 'm', ''], trident: ['1d6', 'piercing', 'm', 'TV1d8'], 'war pick': ['1d8', 'piercing', 'm', ''], blowgun: ['1', 'piercing', 'm', 'R'] };
+  // SRD weapon table (data-src/weapons.json): name -> [die, damage type, s/m, properties]; F finesse, L light,
+  // T thrown, R ranged, 2 two-handed, H heavy, V<die> versatile. W14 overrides the 2014 differences.
+  var WEAP = G.weapons.weapons;
+  var W14 = G.weapons.edition2014;
   var WNAMES = Object.keys(WEAP).sort(function (a, b) { return b.length - a.length; });
-  var MARTIAL_CLS = ['barbarian', 'fighter', 'paladin', 'ranger'];
-  var LIST14 = ['hand crossbow', 'longsword', 'rapier', 'shortsword'];   // 2014 bard and rogue martial weapons
+  var MARTIAL_CLS = G.weapons.martialClasses;
+  var LIST14 = G.weapons.martial2014BardRogue;   // 2014 bard and rogue martial weapons
   function weaponOf(name, ed) {   // "+1 Longsword", "Longsword, +1", "Crossbow, Light", "Javelin of Lightning" -> base weapon
     var t = String(name || '').toLowerCase(), b = /\+\s*([1-3])\b/.exec(t), bonus = b ? +b[1] : 0;
     t = t.replace(/\+\s*[1-3]\b/g, ' ').replace(/\(.*?\)/g, ' ');

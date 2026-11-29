@@ -3,14 +3,15 @@
  * STYLE.md 6c); the hub's own per-character data is links.dnd = { imp: { src, sid } } (where an import came from). */
 (function () {
   'use strict';
+  var G = window.DND_DATA; if (!G) { if (window.console) console.error('game-data.js did not load'); return; }   // game facts: data-src/*.json, built by tools/build_data.py
   var C = window.DndChar, I = window.DndImport, $ = function (id) { return document.getElementById(id); };
   if (!C) return;
   var REPO = 'dnd';
-  var CLASSES = ['artificer', 'barbarian', 'bard', 'cleric', 'druid', 'fighter', 'monk', 'paladin', 'ranger', 'rogue', 'sorcerer', 'warlock', 'wizard'];
-  var CASTERS = ['artificer', 'bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard'];
-  var THIRD = /eldritch[\s-]*knight|arcane[\s-]*trickster/i;
+  var CLASSES = G.rules.classes;
+  var CASTERS = G.rules.casters;
+  var THIRD = new RegExp(G.rules.thirdCasterSubclasses, 'i');
   var AB = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'], AB_LONG = ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'];
-  var ARRAY = [15, 14, 13, 12, 10, 8], COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 }, BUDGET = 27;
+  var ARRAY = G.rules.pointBuy.array, COST = G.rules.pointBuy.cost, BUDGET = G.rules.pointBuy.budget;
   var SRC = { ddb: 'D&D Beyond', foundry: 'Foundry VTT', fc5: 'Fight Club 5', dicecloud: 'DiceCloud' };
   var cap = function (s) { return String(s).replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };

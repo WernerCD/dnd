@@ -15,15 +15,12 @@
  */
 (function (root) {
   'use strict';
+  var G = window.DND_DATA; if (!G) { if (window.console) console.error('game-data.js did not load'); return; }   // game facts: data-src/*.json, built by tools/build_data.py
   var AB = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
   var AB_LONG = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
   // [name, ability, Foundry key]
-  var SKILLS = [['acrobatics', 'dex', 'acr'], ['animal handling', 'wis', 'ani'], ['arcana', 'int', 'arc'], ['athletics', 'str', 'ath'],
-    ['deception', 'cha', 'dec'], ['history', 'int', 'his'], ['insight', 'wis', 'ins'], ['intimidation', 'cha', 'itm'],
-    ['investigation', 'int', 'inv'], ['medicine', 'wis', 'med'], ['nature', 'int', 'nat'], ['perception', 'wis', 'prc'],
-    ['performance', 'cha', 'prf'], ['persuasion', 'cha', 'per'], ['religion', 'int', 'rel'], ['sleight of hand', 'dex', 'slt'],
-    ['stealth', 'dex', 'ste'], ['survival', 'wis', 'sur']];
-  var CLASSES = ['artificer', 'barbarian', 'bard', 'cleric', 'druid', 'fighter', 'monk', 'paladin', 'ranger', 'rogue', 'sorcerer', 'warlock', 'wizard'];
+  var SKILLS = G.rules.skills;
+  var CLASSES = G.rules.classes;
   var SRC = { ddb: 'D&D Beyond', foundry: 'Foundry VTT', fc5: 'Fight Club 5', dicecloud: 'DiceCloud' };
 
   var mod = function (s) { return Math.floor(((+s || 10) - 10) / 2); };

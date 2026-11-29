@@ -1,0 +1,48 @@
+{
+  "_doc": "Game facts shared by the hub pages (SRD 5.1 / 5.2; the same in both editions unless a key says 2014).",
+  "classes": ["artificer", "barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"],
+  "casters": ["artificer", "bard", "cleric", "druid", "paladin", "ranger", "sorcerer", "warlock", "wizard"],
+  "thirdCasterSubclasses": "eldritch[\\s-]*knight|arcane[\\s-]*trickster",
+  "hitDie": {
+    "_default": 8,
+    "barbarian": 12,
+    "fighter": 10,
+    "paladin": 10,
+    "ranger": 10,
+    "sorcerer": 6,
+    "wizard": 6
+  },
+  "xpByLevel": [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000],
+  "conditions": ["Blinded", "Charmed", "Deafened", "Frightened", "Grappled", "Incapacitated", "Invisible", "Paralyzed", "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious"],
+  "exhaustion2014": ["", "Disadvantage on ability checks", "Speed halved", "Disadvantage on attack rolls and saving throws", "Hit point maximum halved", "Speed reduced to 0", "Death"],
+  "skills": [
+    ["acrobatics", "dex", "acr"],
+    ["animal handling", "wis", "ani"],
+    ["arcana", "int", "arc"],
+    ["athletics", "str", "ath"],
+    ["deception", "cha", "dec"],
+    ["history", "int", "his"],
+    ["insight", "wis", "ins"],
+    ["intimidation", "cha", "itm"],
+    ["investigation", "int", "inv"],
+    ["medicine", "wis", "med"],
+    ["nature", "int", "nat"],
+    ["perception", "wis", "prc"],
+    ["performance", "cha", "prf"],
+    ["persuasion", "cha", "per"],
+    ["religion", "int", "rel"],
+    ["sleight of hand", "dex", "slt"],
+    ["stealth", "dex", "ste"],
+    ["survival", "wis", "sur"]
+  ],
+  "pointBuy": {
+    "array": [15, 14, 13, 12, 10, 8],
+    "cost": {"8": 0, "9": 1, "10": 2, "11": 3, "12": 4, "13": 5, "14": 7, "15": 9},
+    "budget": 27
+  },
+  "coins": {
+    "order": ["pp", "gp", "ep", "sp", "cp"],
+    "cp": {"pp": 1000, "gp": 100, "ep": 50, "sp": 10, "cp": 1},
+    "name": {"pp": "platinum", "gp": "gold", "ep": "electrum", "sp": "silver", "cp": "copper"}
+  }
+}

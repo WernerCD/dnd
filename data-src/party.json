@@ -1,0 +1,35 @@
+{
+  "_doc": "What the Party page looks for in each member's plans. Spell names are lower case.",
+  "healingSpells": ["cure wounds", "healing word", "mass cure wounds", "mass healing word", "prayer of healing", "heal", "mass heal", "regenerate", "aura of vitality", "goodberry", "healing spirit", "power word heal", "life transference"],
+  "healingFeatures": "lay on hands|preserve life|healing light|wholeness of body|healing hands|disciple of life|blessed healer|hands of healing",
+  "utility": [
+    [
+      "Bring back the fallen",
+      ["spare the dying", "revivify", "raise dead", "reincarnate", "resurrection", "true resurrection"]
+    ],
+    [
+      "Cure and remove",
+      ["lesser restoration", "greater restoration", "remove curse", "dispel magic", "protection from poison", "dispel evil and good"]
+    ],
+    [
+      "Detect and identify",
+      ["detect magic", "identify", "detect evil and good", "detect poison and disease", "see invisibility", "locate object", "locate creature", "clairvoyance", "true seeing", "scrying"]
+    ],
+    [
+      "Get around",
+      ["misty step", "feather fall", "jump", "longstrider", "spider climb", "levitate", "fly", "water breathing", "water walk", "dimension door", "passwall", "tree stride", "teleportation circle", "teleport", "word of recall", "plane shift"]
+    ],
+    [
+      "Talk and learn",
+      ["message", "comprehend languages", "speak with animals", "tongues", "speak with dead", "speak with plants", "sending", "augury", "divination", "commune", "legend lore"]
+    ],
+    [
+      "Protect",
+      ["shield", "sanctuary", "shield of faith", "protection from evil and good", "warding bond", "counterspell", "death ward", "banishment", "globe of invulnerability"]
+    ],
+    [
+      "Explore and camp",
+      ["light", "guidance", "mage hand", "alarm", "find familiar", "unseen servant", "darkvision", "invisibility", "knock", "pass without trace", "rope trick", "tiny hut", "create food and water"]
+    ]
+  ]
+}

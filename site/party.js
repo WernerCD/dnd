@@ -7,6 +7,7 @@
  */
 (function () {
   var C = window.DndChar; if (!C) return;
+  var G = window.DND_DATA; if (!G) { if (window.console) console.error('game-data.js did not load'); return; }   // game facts: data-src/*.json, built by tools/build_data.py
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v) { if (v == null || v === "" || typeof v === "boolean") return null; v = Number(v); return isFinite(v) ? v : null; };
@@ -16,12 +17,12 @@
   var KEY = 'dnd.party', PLAY = 'dnd.sheet.play', PEND = 'dnd.party.pending';
   var REPOS = { planner: 'dnd-multiclass-planner', magic: 'dnd-magic', wild: 'dnd-druid-wildshapes', feats: 'dnd-feats', items: 'dnd-items' };
   var NAMES = { 'dnd-multiclass-planner': 'Multiclass Planner', 'dnd-magic': 'Spell Planner' };
-  var CASTERS = ['artificer', 'bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard'];
-  var THIRD = /eldritch[\s-]*knight|arcane[\s-]*trickster/i;
+  var CASTERS = G.rules.casters;
+  var THIRD = new RegExp(G.rules.thirdCasterSubclasses, 'i');
 
   // ---------- reusable party numbers ----------
   // XP needed to reach each level (SRD 5.1 / 5.2 Character Advancement; the same in both editions). XP[lvl - 1].
-  var XP = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
+  var XP = G.rules.xpByLevel;
   // the planner summary is for the full planned build; the shared record says where the character is now
   function nowOf(ch) { var P = sum(ch, REPOS.planner); return P && P.now && typeof P.now === 'object' && int(P.now.lvl, 1, 20) ? P.now : null; }   // planner at the current level
   function nowCls(ch) { var N = nowOf(ch), l = N && Array.isArray(N.classes) ? N.classes.filter(function (x) { return x && x.cls; }).map(function (x) { return { cls: str(x.cls, 30).toLowerCase(), lvl: int(x.lvl, 1, 20) || 1 }; }) : []; return l.length ? l : null; }
@@ -65,17 +66,9 @@
   function isCaster(ch) { return ch.classes.some(function (x) { return CASTERS.indexOf(x.cls) >= 0 || THIRD.test(x.subName || x.sub || ''); }); }
 
   // ---------- what the party can do ----------
-  var HEAL = ['cure wounds', 'healing word', 'mass cure wounds', 'mass healing word', 'prayer of healing', 'heal', 'mass heal', 'regenerate', 'aura of vitality', 'goodberry', 'healing spirit', 'power word heal', 'life transference'];
-  var HEAL_FEAT = /lay on hands|preserve life|healing light|wholeness of body|healing hands|disciple of life|blessed healer|hands of healing/i;
-  var UTIL = [
-    ['Bring back the fallen', ['spare the dying', 'revivify', 'raise dead', 'reincarnate', 'resurrection', 'true resurrection']],
-    ['Cure and remove', ['lesser restoration', 'greater restoration', 'remove curse', 'dispel magic', 'protection from poison', 'dispel evil and good']],
-    ['Detect and identify', ['detect magic', 'identify', 'detect evil and good', 'detect poison and disease', 'see invisibility', 'locate object', 'locate creature', 'clairvoyance', 'true seeing', 'scrying']],
-    ['Get around', ['misty step', 'feather fall', 'jump', 'longstrider', 'spider climb', 'levitate', 'fly', 'water breathing', 'water walk', 'dimension door', 'passwall', 'tree stride', 'teleportation circle', 'teleport', 'word of recall', 'plane shift']],
-    ['Talk and learn', ['message', 'comprehend languages', 'speak with animals', 'tongues', 'speak with dead', 'speak with plants', 'sending', 'augury', 'divination', 'commune', 'legend lore']],
-    ['Protect', ['shield', 'sanctuary', 'shield of faith', 'protection from evil and good', 'warding bond', 'counterspell', 'death ward', 'banishment', 'globe of invulnerability']],
-    ['Explore and camp', ['light', 'guidance', 'mage hand', 'alarm', 'find familiar', 'unseen servant', 'darkvision', 'invisibility', 'knock', 'pass without trace', 'rope trick', 'tiny hut', 'create food and water']]
-  ];
+  var HEAL = G.party.healingSpells;
+  var HEAL_FEAT = new RegExp(G.party.healingFeatures, 'i');
+  var UTIL = G.party.utility;
   function healers(list) {
     return list.map(function (ch) {
       var sp = spells(ch).filter(function (n) { return HEAL.indexOf(key(n)) >= 0; });
