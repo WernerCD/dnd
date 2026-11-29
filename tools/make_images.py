@@ -5,7 +5,8 @@ favicon-32.png, og.png (1200x630) and manifest.webmanifest. Each site copies its
 site/icons/ (the icons and favicon), site/og.png and site/manifest.webmanifest.
 
 Run:  python tools/make_images.py   (needs Playwright + Chromium, like smoke_test.py). Re-run after
-changing a site's name, blurb or glyph below; the output is committed.
+changing a site's name, blurb or glyph below, or its colour in data-src/identity.json (STYLE 6m: the glyph
+and the preview's bottom edge use the site's dark-theme colour); the output is committed.
 """
 import json
 from pathlib import Path
@@ -32,28 +33,29 @@ SITES = {
     "dnd-monsters": ("Monster Lookup", "Monsters", "Every creature in the free SRDs with full stat blocks, and an encounter builder.",
             '<path d="M6 3c4 7 5 16 2 26h3c3-10 2-19-5-26zM14 2c4 8 5 17 2 28h3c3-11 2-20-5-28zM22 3c4 7 5 16 2 26h3c3-10 2-19-5-26z"/>'),
 }
+IDENTITY = json.loads((HUB / "data-src" / "identity.json").read_text(encoding="utf-8"))["sites"]
 BG, SURF, INK, MUTED, GOLD, ACCENT, LINE = "#12171a", "#1a2125", "#e8ece6", "#8d9a93", "#d9b84a", "#6fbf95", "#2a343a"
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@500&display=swap" rel="stylesheet">'
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")
 
 
-def icon_html(glyph, size, pad):
+def icon_html(glyph, size, pad, col):
     # pad = share of the canvas kept clear (maskable icons need a 20% safe margin each side)
     g = int(size * (1 - 2 * pad) * 0.62)
     radius = 0 if pad >= 0.1 else int(size * 0.22)
     return f"""<html><body style="margin:0;background:transparent">
 <div style="width:{size}px;height:{size}px;background:{BG};border-radius:{radius}px;display:grid;place-items:center">
-<svg viewBox="0 0 32 32" width="{g}" height="{g}" style="color:{GOLD};fill:{GOLD}">{glyph}</svg></div></body></html>"""
+<svg viewBox="0 0 32 32" width="{g}" height="{g}" style="color:{col};fill:{col}">{glyph}</svg></div></body></html>"""
 
 
-def og_html(name, blurb, glyph, hub):
+def og_html(name, blurb, glyph, hub, col):
     return f"""<html><head>{FONTS}</head><body style="margin:0">
-<div style="width:1200px;height:630px;box-sizing:border-box;background:{BG};color:{INK};padding:84px 96px;font-family:Inter,sans-serif;display:flex;flex-direction:column;justify-content:space-between;border-bottom:14px solid {GOLD}">
+<div style="width:1200px;height:630px;box-sizing:border-box;background:{BG};color:{INK};padding:84px 96px;font-family:Inter,sans-serif;display:flex;flex-direction:column;justify-content:space-between;border-bottom:14px solid {col}">
  <div style="display:flex;align-items:center;gap:22px;color:{MUTED};font-size:30px;font-weight:500">
   <svg viewBox="0 0 32 32" width="40" height="40" style="fill:{GOLD}"><path d="M16 2l11 7v14l-11 7-11-7V9z"/></svg>D&amp;D Toolbox{'' if hub else ' &middot; wernercd.github.io'}</div>
  <div style="display:flex;align-items:center;gap:56px">
   <div style="flex:0 0 200px;height:200px;border-radius:44px;background:{SURF};border:2px solid {LINE};display:grid;place-items:center">
-   <svg viewBox="0 0 32 32" width="124" height="124" style="color:{GOLD};fill:{GOLD}">{glyph}</svg></div>
+   <svg viewBox="0 0 32 32" width="124" height="124" style="color:{col};fill:{col}">{glyph}</svg></div>
   <div><div style="font-family:Fraunces,serif;font-weight:700;font-size:84px;line-height:1.02;letter-spacing:-.01em">{esc(name)}</div>
    <div style="font-size:33px;line-height:1.35;color:{MUTED};margin-top:20px;max-width:760px">{esc(blurb)}</div></div>
  </div>
@@ -68,14 +70,15 @@ def main():
         page = b.new_page()
         for repo, (name, short, blurb, glyph) in SITES.items():
             d = OUT / repo
+            col = IDENTITY[repo]["dark"]   # the images sit on the dark background
             d.mkdir(parents=True, exist_ok=True)
             for fname, size, pad in (("icon-192.png", 192, 0.04), ("icon-512.png", 512, 0.04), ("maskable-512.png", 512, 0.2),
                                      ("apple-touch-icon.png", 180, 0.12), ("favicon-32.png", 32, 0.0)):
                 page.set_viewport_size({"width": size, "height": size})
-                page.set_content(icon_html(glyph, size, pad))
+                page.set_content(icon_html(glyph, size, pad, col))
                 page.screenshot(path=str(d / fname), omit_background=True)
             page.set_viewport_size({"width": 1200, "height": 630})
-            page.set_content(og_html(name, blurb, glyph, repo == "dnd"), wait_until="networkidle")
+            page.set_content(og_html(name, blurb, glyph, repo == "dnd", col), wait_until="networkidle")
             page.screenshot(path=str(d / "og.png"))
             man = {
                 "name": name if repo == "dnd" else f"{name} - D&D Toolbox", "short_name": short, "description": blurb,

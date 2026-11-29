@@ -156,6 +156,7 @@ Consistent, but not identical: everything in the shared block is the same on eve
 - **Each page names its site:** `<html lang="en" data-site="<repo>">` on every page, 404 included. That sets `--site`. Any link to a tool (`https://wernercd.github.io/<repo>/...`) gets that tool's colour as `--tool`, automatically.
 - **Where it shows (and nowhere else):** the 4 px band across the top of the header, the header logo, the current group in the Tools menu, a dot before each tool in the Tools menu, and the hub's tool cards (top edge and icon). Buttons, links, focus rings and chips keep the shared `--accent`, so controls behave the same everywhere.
 - Colour is never the only cue: the tool's name is always next to it.
+- **Icons and link previews** (6h) use the same colour: `tools/make_images.py` reads `identity.json` (the dark value, since the images are dark) for the glyph and the preview's bottom edge; the toolbox mark stays gold. After changing a colour, re-run it and re-copy the images. `check_sites.py` fails if a preview's edge doesn't match `identity.json`.
 - **A new site:** add its colour to `identity.json` (the build refuses one too close to another), put `data-site` on its pages, and add it to `check_sites.py`. `check_site.py` v1.4 fails a page without `data-site`; `check_sites.py` fails a site with no colour or a page without it.
 
 ## 7. Checks before pushing
@@ -170,6 +171,7 @@ Consistent, but not identical: everything in the shared block is the same on eve
 - Sites that are already live are pushed without asking again. Only a new public repo needs Chris's yes.
 
 ## Revisions
+- v1.16.1 (2026-11-29): 6m icons and link previews in each site's colour (make_images.py reads identity.json; check_sites checks og.png).
 - v1.16 (2026-11-29): 6m each site's own colour: `data-src/identity.json` -> generated section of CSS v1.12, `data-site` on every page, check_site v1.4. Winterdeep moved from CSS v1.1 to v1.12.
 - v1.15 (2026-11-28): 6l data separate from display; hub game-data.js, Planner data-src/, Winterdeep sources and channels.
 - v1.14.4 (2026-11-19): `links.js` v1.0.3: Title Case names in bold run-in headings (ending in `.` or `:`) never link. 2014 text with no `u14` still opens the tool's main entry; mark rare 2014-only meanings (e.g. the 2014 Divine Smite feature) `data-nolink`.

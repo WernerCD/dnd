@@ -84,6 +84,12 @@ for site in SITES:
     want["og.png"] = img / "og.png"; want["manifest.webmanifest"] = img / "manifest.webmanifest"
     rb = lambda f: f.read_bytes().replace(bytes([13]), b"")
     off = [k for k, src in want.items() if not (repo / "site" / k).exists() or rb(repo / "site" / k) != rb(src)]
+    try:   # STYLE 6m: the preview's bottom edge is drawn in the site's colour; a changed identity.json needs make_images.py
+        from PIL import Image
+        want_col = json.loads((HUB / "data-src" / "identity.json").read_text(encoding="utf-8"))["sites"][site]["dark"]
+        px = "#%02x%02x%02x" % Image.open(img / "og.png").convert("RGB").getpixel((600, 625))
+        (ok if px == want_col else bad)(site, f"og.png drawn in the site colour {want_col}" if px == want_col else f"og.png edge is {px}, identity.json says {want_col}: run tools/make_images.py")
+    except ImportError: pass
     (ok if not off else bad)(site, "icons, og.png and manifest match shared/images" if not off else f"missing or different from shared/images/{site}/: {off} (STYLE 6h)")
     if site != "dnd":
         sj = repo / "site" / "search.json"
